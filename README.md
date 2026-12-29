@@ -62,5 +62,5 @@ El proyecto no requiere secretos ni backend. Consulta [`.env.example`](./.env.ex
 - [x] Enlace al repositorio en GitHub.
 - [x] Workflow en `.github/workflows/ci-cd.yml` con validación, build, smoke test y publicación automática.
 - [x] Archivo `.env.example` y `.gitignore` sin credenciales expuestas.
-- [ ] Activar en GitHub: **Settings → Pages → Source: GitHub Actions**.
-- [ ] Captura de la pestaña **Actions** en verde y de la URL pública activa.
+- [x] Activar en GitHub: **Settings → Pages → Source: GitHub Actions**.
+- [x] Captura de la pestaña **Actions** en verde y de la URL pública activa.
