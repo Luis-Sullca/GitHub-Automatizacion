@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="EnvGuard: auditor local de archivos .env, generador seguro de .env.example y checklist pre-deploy sin enviar datos a ningún servidor."
+    />
+    <meta name="theme-color" content="#0b1220" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>EnvGuard — Auditor .env &amp; Checklist Pre-Deploy</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <img src="./favicon.svg" alt="" class="brand-icon" width="36" height="36" />
+          <div>
+            <h1>EnvGuard</h1>
+            <p class="subtitle">Auditoría de <code>.env</code> y seguridad pre-deploy — 100% en tu navegador</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span class="badge badge-safe">Cero datos enviados</span>
+          <a
+            class="btn btn-ghost btn-sm"
+            href="https://github.com/Luis-Sullca/GitHub-Automatizacion"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="intro-card" aria-label="Resumen">
+        <p>
+          Pega el contenido de tu archivo <code>.env</code> para detectar posibles secretos expuestos,
+          advertir variables sensibles mal prefijadas en frontend y generar un
+          <code>.env.example</code> limpio listo para subir a Git.
+        </p>
+        <div class="stats-grid" id="summary-stats" aria-live="polite">
+          <div class="stat-box">
+            <span class="stat-label">Variables</span>
+            <strong class="stat-value" id="stat-total">0</strong>
+          </div>
+          <div class="stat-box stat-danger">
+            <span class="stat-label">Riesgo alto</span>
+            <strong class="stat-value" id="stat-high">0</strong>
+          </div>
+          <div class="stat-box stat-warn">
+            <span class="stat-label">Advertencias</span>
+            <strong class="stat-value" id="stat-warn">0</strong>
+          </div>
+          <div class="stat-box stat-ok">
+            <span class="stat-label">Score higiene</span>
+            <strong class="stat-value" id="stat-score">100%</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace-grid" aria-label="Auditor de variables de entorno">
+        <article class="panel">
+          <div class="panel-header">
+            <h2>1. Contenido de tu <code>.env</code></h2>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-load-sample">
+                Cargar ejemplo
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear">
+                Limpiar
+              </button>
+            </div>
+          </div>
+          <label for="env-input" class="sr-only">Pega aquí tu archivo .env</label>
+          <textarea
+            id="env-input"
+            class="code-area"
+            rows="13"
+            spellcheck="false"
+            placeholder="# Pega aquí tus variables (nada sale de tu navegador)&#10;VITE_APP_NAME=MiProyecto&#10;DATABASE_URL=postgres://user:pass@localhost:5432/app"
+          ></textarea>
+          <div class="findings-section">
+            <h3>Hallazgos de seguridad</h3>
+            <ul id="findings-list" class="findings-list" aria-live="polite"></ul>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>2. Salida sanitizada (<code>.env.example</code>)</h2>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-copy-example">
+                Copiar
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-download-example">
+                Descargar .env.example
+              </button>
+            </div>
+          </div>
+          <label for="env-output" class="sr-only">Resultado sanitizado .env.example</label>
+          <textarea
+            id="env-output"
+            class="code-area code-output"
+            rows="13"
+            readonly
+            spellcheck="false"
+          ></textarea>
+
+          <div class="gitignore-box">
+            <div class="panel-header compact">
+              <h3>Reglas mínimas para <code>.gitignore</code></h3>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-gitignore">
+                Copiar reglas
+              </button>
+            </div>
+            <pre class="code-snippet" id="gitignore-snippet"></pre>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel checklist-panel" aria-label="Checklist de seguridad pre-deploy">
+        <div class="panel-header">
+          <div>
+            <h2>3. Checklist pre-deploy (CI/CD &amp; GitHub)</h2>
+            <p class="panel-hint">Tu progreso se guarda automáticamente en <code>localStorage</code>.</p>
+          </div>
+          <div class="panel-actions">
+            <select id="category-filter" class="select-input" aria-label="Filtrar por categoría">
+              <option value="all">Todas las categorías</option>
+              <option value="Seguridad">Seguridad</option>
+              <option value="CI/CD">CI/CD</option>
+              <option value="Orden">Orden</option>
+            </select>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-checklist">
+              Reiniciar
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-wrapper">
+          <div class="progress-meta">
+            <span id="checklist-label">0 de 0 completados</span>
+            <strong id="checklist-pct">0%</strong>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="checklist-bar-track">
+            <div class="progress-fill" id="checklist-bar-fill"></div>
+          </div>
+        </div>
+
+        <ul id="checklist-list" class="checklist-list"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>EnvGuard · Proyecto desplegado automáticamente con GitHub Actions &amp; GitHub Pages.</p>
+        <p class="footer-note">Todo el análisis ocurre localmente en memoria; no hay backend ni telemetría.</p>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

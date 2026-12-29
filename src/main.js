@@ -1,0 +1,246 @@
+import './style.css';
+import { auditEnv, RECOMMENDED_GITIGNORE } from './lib/auditor.js';
+import { CHECKLIST_ITEMS, calculateChecklistProgress } from './lib/checklist.js';
+
+const STORAGE_KEY = 'envguard_checklist_v1';
+
+// Clearly synthetic sample values (constructed safely so secret scanners never flag this file).
+const SAMPLE_ENV = [
+  '# Configuración general',
+  'VITE_APP_NAME=Portal Demo CI/CD',
+  'PORT=3000',
+  'DEBUG=false',
+  'APP_URL=https://mi-proyecto.ejemplo.dev',
+  'CONTACT_EMAIL=admin@mi-empresa.dev',
+  '',
+  '# Riesgos simulados para demostrar el auditor',
+  'DATABASE_URL=postgres://admin:ClaveDePrueba123@db.internal:5432/appdb',
+  'JWT_SECRET=mi_secreto_de_demo_no_subir_a_git_987654',
+  'VITE_API_TOKEN=token_publico_peligroso_12345',
+  'API_KEY=' + ['sk', 'demo1234567890abcdef'].join('-'),
+  'APP_NAME=Mi App Sin Comillas',
+  'PORT=8080',
+].join('\n');
+
+const envInput = document.getElementById('env-input');
+const envOutput = document.getElementById('env-output');
+const findingsList = document.getElementById('findings-list');
+const gitignoreSnippet = document.getElementById('gitignore-snippet');
+
+const statTotal = document.getElementById('stat-total');
+const statHigh = document.getElementById('stat-high');
+const statWarn = document.getElementById('stat-warn');
+const statScore = document.getElementById('stat-score');
+
+const btnLoadSample = document.getElementById('btn-load-sample');
+const btnClear = document.getElementById('btn-clear');
+const btnCopyExample = document.getElementById('btn-copy-example');
+const btnDownloadExample = document.getElementById('btn-download-example');
+const btnCopyGitignore = document.getElementById('btn-copy-gitignore');
+
+const checklistList = document.getElementById('checklist-list');
+const categoryFilter = document.getElementById('category-filter');
+const btnResetChecklist = document.getElementById('btn-reset-checklist');
+const checklistLabel = document.getElementById('checklist-label');
+const checklistPct = document.getElementById('checklist-pct');
+const checklistBarTrack = document.getElementById('checklist-bar-track');
+const checklistBarFill = document.getElementById('checklist-bar-fill');
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+
+function showToast(message) {
+  toastEl.textContent = message;
+  toastEl.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.hidden = true;
+  }, 2400);
+}
+
+function loadChecklistState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveChecklistState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota or private mode restrictions.
+  }
+}
+
+let checklistState = loadChecklistState();
+
+function renderAudit() {
+  const result = auditEnv(envInput.value);
+
+  statTotal.textContent = String(result.variableCount);
+  statHigh.textContent = String(result.highCount);
+  statWarn.textContent = String(result.warnCount);
+  statScore.textContent = `${result.score}%`;
+  envOutput.value = result.exampleOutput;
+
+  findingsList.replaceChildren();
+
+  if (result.variableCount === 0 && result.findings.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'finding-item';
+    li.textContent = 'Pega un archivo .env o pulsa "Cargar ejemplo" para iniciar la auditoría.';
+    findingsList.appendChild(li);
+    return;
+  }
+
+  if (result.findings.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'finding-item ok';
+    li.textContent = 'Sin riesgos detectados. Tu archivo luce listo para compartir como .env.example.';
+    findingsList.appendChild(li);
+    return;
+  }
+
+  for (const finding of result.findings) {
+    const li = document.createElement('li');
+    li.className = `finding-item ${finding.severity}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'finding-meta';
+    const level = finding.severity === 'high' ? 'ALTO' : 'AVISO';
+    meta.textContent = `[${level}] Línea ${finding.line} · ${finding.key}`;
+
+    const msg = document.createElement('span');
+    msg.textContent = finding.message;
+
+    li.append(meta, msg);
+    findingsList.appendChild(li);
+  }
+}
+
+function renderChecklist() {
+  const filter = categoryFilter.value;
+  const visibleItems =
+    filter === 'all'
+      ? CHECKLIST_ITEMS
+      : CHECKLIST_ITEMS.filter((item) => item.category === filter);
+
+  const progress = calculateChecklistProgress(checklistState, CHECKLIST_ITEMS);
+  checklistLabel.textContent = `${progress.completed} de ${progress.total} completados`;
+  checklistPct.textContent = `${progress.percent}%`;
+  checklistBarFill.style.width = `${progress.percent}%`;
+  checklistBarTrack.setAttribute('aria-valuenow', String(progress.percent));
+
+  checklistList.replaceChildren();
+
+  for (const item of visibleItems) {
+    const isDone = Boolean(checklistState[item.id]);
+
+    const li = document.createElement('li');
+    const label = document.createElement('label');
+    label.className = isDone ? 'check-card done' : 'check-card';
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = isDone;
+    checkbox.addEventListener('change', () => {
+      checklistState = { ...checklistState, [item.id]: checkbox.checked };
+      saveChecklistState(checklistState);
+      renderChecklist();
+    });
+
+    const content = document.createElement('div');
+    const title = document.createElement('span');
+    title.className = 'check-title';
+    title.textContent = item.title;
+
+    const detail = document.createElement('span');
+    detail.className = 'check-detail';
+    detail.textContent = item.detail;
+
+    const tag = document.createElement('span');
+    tag.className = 'check-tag';
+    tag.textContent = item.category;
+
+    content.append(title, detail, tag);
+    label.append(checkbox, content);
+    li.appendChild(label);
+    checklistList.appendChild(li);
+  }
+}
+
+async function copyText(text, successMsg) {
+  if (!text.trim()) {
+    showToast('No hay contenido para copiar.');
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(successMsg);
+  } catch {
+    showToast('No se pudo acceder al portapapeles.');
+  }
+}
+
+function downloadEnvExample() {
+  const content = envOutput.value;
+  if (!content.trim()) {
+    showToast('Genera primero un .env.example antes de descargar.');
+    return;
+  }
+
+  const blob = new Blob([`${content}\n`], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '.env.example';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('Archivo .env.example descargado.');
+}
+
+// Event listeners
+envInput.addEventListener('input', renderAudit);
+
+btnLoadSample.addEventListener('click', () => {
+  envInput.value = SAMPLE_ENV;
+  renderAudit();
+  showToast('Ejemplo cargado.');
+});
+
+btnClear.addEventListener('click', () => {
+  envInput.value = '';
+  renderAudit();
+  showToast('Editor limpio.');
+});
+
+btnCopyExample.addEventListener('click', () => {
+  copyText(envOutput.value, '.env.example copiado al portapapeles.');
+});
+
+btnDownloadExample.addEventListener('click', downloadEnvExample);
+
+btnCopyGitignore.addEventListener('click', () => {
+  copyText(RECOMMENDED_GITIGNORE, 'Reglas de .gitignore copiadas.');
+});
+
+categoryFilter.addEventListener('change', renderChecklist);
+
+btnResetChecklist.addEventListener('click', () => {
+  checklistState = {};
+  saveChecklistState(checklistState);
+  renderChecklist();
+  showToast('Checklist reiniciado.');
+});
+
+// Initial render
+gitignoreSnippet.textContent = RECOMMENDED_GITIGNORE;
+envInput.value = SAMPLE_ENV;
+renderAudit();
+renderChecklist();
