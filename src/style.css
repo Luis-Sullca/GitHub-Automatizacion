@@ -247,6 +247,63 @@ code {
   border-color: var(--accent);
 }
 
+.code-editor-wrap {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.code-editor-wrap:focus-within {
+  border-color: var(--accent);
+}
+
+.line-numbers {
+  padding: 0.85rem 0.45rem 0.85rem 0.35rem;
+  border-right: 1px solid var(--border);
+  background: rgba(17, 26, 46, 0.7);
+  color: #64748b;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+}
+
+.line-num {
+  display: block;
+  padding-inline: 0.2rem;
+  border-radius: 4px;
+}
+
+.line-num.high {
+  color: var(--danger);
+  background: var(--danger-bg);
+  font-weight: 700;
+}
+
+.line-num.warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+  font-weight: 700;
+}
+
+.code-area-lined {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.code-area-lined:focus {
+  border-color: transparent;
+}
+
 .code-output {
   color: #b7f5dc;
 }
@@ -359,6 +416,15 @@ code {
 .finding-item.high {
   border-color: rgba(251, 113, 133, 0.45);
   background: var(--danger-bg);
+}
+
+.finding-item.clickable {
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.finding-item.clickable:hover {
+  transform: translateX(2px);
 }
 
 .finding-item.warn {

@@ -76,13 +76,17 @@
             </div>
           </div>
           <label for="env-input" class="sr-only">Pega aquí tu archivo .env</label>
-          <textarea
-            id="env-input"
-            class="code-area"
-            rows="13"
-            spellcheck="false"
-            placeholder="# Pega aquí tus variables (nada sale de tu navegador)&#10;VITE_APP_NAME=MiProyecto&#10;DATABASE_URL=postgres://user:pass@localhost:5432/app"
-          ></textarea>
+          <div class="code-editor-wrap">
+            <div id="env-line-numbers" class="line-numbers" aria-hidden="true"></div>
+            <textarea
+              id="env-input"
+              class="code-area code-area-lined"
+              rows="13"
+              wrap="off"
+              spellcheck="false"
+              placeholder="# Pega aquí tus variables (nada sale de tu navegador)&#10;VITE_APP_NAME=MiProyecto&#10;DATABASE_URL=postgres://user:pass@localhost:5432/app"
+            ></textarea>
+          </div>
           <div class="findings-section">
             <h3>Hallazgos de seguridad</h3>
             <ul id="findings-list" class="findings-list" aria-live="polite"></ul>

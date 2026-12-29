@@ -23,6 +23,7 @@ const SAMPLE_ENV = [
 ].join('\n');
 
 const envInput = document.getElementById('env-input');
+const envLineNumbers = document.getElementById('env-line-numbers');
 const envOutput = document.getElementById('env-output');
 const findingsList = document.getElementById('findings-list');
 const gitignoreSnippet = document.getElementById('gitignore-snippet');
@@ -77,6 +78,48 @@ function saveChecklistState(state) {
 
 let checklistState = loadChecklistState();
 
+function renderLineNumbers(findings) {
+  const lineCount = Math.max(1, envInput.value.replace(/\r\n/g, '\n').split('\n').length);
+  const severityByLine = new Map();
+
+  for (const finding of findings) {
+    const current = severityByLine.get(finding.line);
+    if (finding.severity === 'high' || !current) {
+      severityByLine.set(finding.line, finding.severity);
+    }
+  }
+
+  const fragment = document.createDocumentFragment();
+  for (let i = 1; i <= lineCount; i += 1) {
+    const span = document.createElement('span');
+    const sev = severityByLine.get(i);
+    span.className = sev ? `line-num ${sev}` : 'line-num';
+    span.textContent = String(i);
+    fragment.appendChild(span);
+  }
+
+  envLineNumbers.replaceChildren(fragment);
+  envLineNumbers.scrollTop = envInput.scrollTop;
+}
+
+function jumpToLine(lineNumber) {
+  const lines = envInput.value.replace(/\r\n/g, '\n').split('\n');
+  const targetIndex = Math.max(0, Math.min(lineNumber - 1, lines.length - 1));
+  let start = 0;
+  for (let i = 0; i < targetIndex; i += 1) {
+    start += lines[i].length + 1;
+  }
+  const end = start + lines[targetIndex].length;
+
+  envInput.focus();
+  envInput.setSelectionRange(start, end);
+
+  const computedLineHeight = parseFloat(getComputedStyle(envInput).lineHeight) || 21;
+  const desiredScroll = Math.max(0, targetIndex * computedLineHeight - envInput.clientHeight / 3);
+  envInput.scrollTop = desiredScroll;
+  envLineNumbers.scrollTop = envInput.scrollTop;
+}
+
 function renderAudit() {
   const result = auditEnv(envInput.value);
 
@@ -85,6 +128,7 @@ function renderAudit() {
   statWarn.textContent = String(result.warnCount);
   statScore.textContent = `${result.score}%`;
   envOutput.value = result.exampleOutput;
+  renderLineNumbers(result.findings);
 
   findingsList.replaceChildren();
 
@@ -106,7 +150,16 @@ function renderAudit() {
 
   for (const finding of result.findings) {
     const li = document.createElement('li');
-    li.className = `finding-item ${finding.severity}`;
+    li.className = `finding-item ${finding.severity} clickable`;
+    li.title = `Ir a la línea ${finding.line}`;
+    li.tabIndex = 0;
+    li.addEventListener('click', () => jumpToLine(finding.line));
+    li.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        jumpToLine(finding.line);
+      }
+    });
 
     const meta = document.createElement('div');
     meta.className = 'finding-meta';
@@ -207,6 +260,9 @@ function downloadEnvExample() {
 
 // Event listeners
 envInput.addEventListener('input', renderAudit);
+envInput.addEventListener('scroll', () => {
+  envLineNumbers.scrollTop = envInput.scrollTop;
+});
 
 btnLoadSample.addEventListener('click', () => {
   envInput.value = SAMPLE_ENV;
