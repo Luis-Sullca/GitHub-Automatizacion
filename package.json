@@ -12,6 +12,8 @@
     "smoke": "node -e \"import fs from 'node:fs'; const html = fs.readFileSync('dist/index.html','utf8'); if (!html.includes('EnvGuard')) { throw new Error('Smoke test failed: missing app title'); } if (!html.includes('/GitHub-Automatizacion/')) { throw new Error('Smoke test failed: base path missing'); } console.log('Smoke test passed: dist/index.html verified');\""
   },
   "devDependencies": {
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/jetbrains-mono": "^6.0.1",
     "vite": "^6.2.0"
   }
 }
