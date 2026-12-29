@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://luis-sullca.github.io/GitHub-Automatizacion/sitemap.xml

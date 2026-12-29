@@ -192,7 +192,7 @@ function renderChecklist() {
   const progress = calculateChecklistProgress(checklistState, CHECKLIST_ITEMS);
   checklistLabel.textContent = `${progress.completed} de ${progress.total} completados`;
   checklistPct.textContent = `${progress.percent}%`;
-  checklistBarFill.style.width = `${progress.percent}%`;
+  checklistBarFill.style.transform = `scaleX(${progress.percent / 100})`;
   checklistBarTrack.setAttribute('aria-valuenow', String(progress.percent));
 
   checklistList.replaceChildren();

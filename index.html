@@ -8,10 +8,49 @@
       content="EnvGuard: auditor local de archivos .env, generador seguro de .env.example y checklist pre-deploy sin enviar datos a ningún servidor."
     />
     <meta name="theme-color" content="#0b1220" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
+    />
+    <link rel="canonical" href="https://luis-sullca.github.io/GitHub-Automatizacion/" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EnvGuard" />
+    <meta property="og:title" content="EnvGuard — Auditor .env &amp; Checklist Pre-Deploy" />
+    <meta
+      property="og:description"
+      content="Audita archivos .env en tu navegador, detecta secretos expuestos y genera un .env.example limpio sin subir datos a ningún servidor."
+    />
+    <meta property="og:url" content="https://luis-sullca.github.io/GitHub-Automatizacion/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="EnvGuard — Auditor .env &amp; Checklist Pre-Deploy" />
+    <meta
+      name="twitter:description"
+      content="Auditor local de .env, generador de .env.example y checklist pre-deploy 100% en el navegador."
+    />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>EnvGuard — Auditor .env &amp; Checklist Pre-Deploy</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "EnvGuard",
+        "url": "https://luis-sullca.github.io/GitHub-Automatizacion/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "inLanguage": "es",
+        "description": "Auditor local de archivos .env, generador de .env.example y checklist de seguridad pre-deploy que funciona 100% en el navegador.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
     <header class="site-header">
       <div class="container header-inner">
         <div class="brand">
@@ -21,7 +60,7 @@
             <p class="subtitle">Auditoría de <code>.env</code> y seguridad pre-deploy — 100% en tu navegador</p>
           </div>
         </div>
-        <div class="header-badges">
+        <nav class="header-badges" aria-label="Navegación principal">
           <span class="badge badge-safe">Cero datos enviados</span>
           <a
             class="btn btn-ghost btn-sm"
@@ -31,11 +70,11 @@
           >
             GitHub ↗
           </a>
-        </div>
+        </nav>
       </div>
     </header>
 
-    <main class="container main-content">
+    <main id="main-content" class="container main-content" tabindex="-1">
       <section class="intro-card" aria-label="Resumen">
         <p>
           Pega el contenido de tu archivo <code>.env</code> para detectar posibles secretos expuestos,
@@ -164,7 +203,15 @@
             <span id="checklist-label">0 de 0 completados</span>
             <strong id="checklist-pct">0%</strong>
           </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="checklist-bar-track">
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Progreso del checklist pre-deploy"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="checklist-bar-track"
+          >
             <div class="progress-fill" id="checklist-bar-fill"></div>
           </div>
         </div>
