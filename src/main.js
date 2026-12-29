@@ -1,5 +1,11 @@
 import './style.css';
-import { auditEnv, RECOMMENDED_GITIGNORE } from './lib/auditor.js';
+import {
+  auditEnv,
+  RECOMMENDED_GITIGNORE,
+  MAX_ENV_LINE_COUNT,
+  validateEnvFileMeta,
+  sanitizeImportedText,
+} from './lib/auditor.js';
 import { CHECKLIST_ITEMS, calculateChecklistProgress } from './lib/checklist.js';
 
 const STORAGE_KEY = 'envguard_checklist_v1';
@@ -33,6 +39,8 @@ const statHigh = document.getElementById('stat-high');
 const statWarn = document.getElementById('stat-warn');
 const statScore = document.getElementById('stat-score');
 
+const envFileInput = document.getElementById('env-file-input');
+const btnImportFile = document.getElementById('btn-import-file');
 const btnLoadSample = document.getElementById('btn-load-sample');
 const btnClear = document.getElementById('btn-clear');
 const btnCopyExample = document.getElementById('btn-copy-example');
@@ -262,6 +270,36 @@ function downloadEnvExample() {
 envInput.addEventListener('input', renderAudit);
 envInput.addEventListener('scroll', () => {
   envLineNumbers.scrollTop = envInput.scrollTop;
+});
+
+btnImportFile.addEventListener('click', () => {
+  envFileInput.click();
+});
+
+envFileInput.addEventListener('change', async () => {
+  const file = envFileInput.files?.[0];
+  envFileInput.value = ''; // Allow re-importing the same file after editing it.
+  if (!file) return;
+
+  const check = validateEnvFileMeta(file);
+  if (!check.ok) {
+    showToast(check.reason);
+    return;
+  }
+
+  try {
+    const raw = await file.text();
+    const { text, truncated } = sanitizeImportedText(raw);
+    envInput.value = text;
+    renderAudit();
+    showToast(
+      truncated
+        ? `Archivo importado (limitado a ${MAX_ENV_LINE_COUNT} líneas).`
+        : 'Archivo importado localmente (sin subirse a ningún servidor).',
+    );
+  } catch {
+    showToast('No se pudo leer el archivo local.');
+  }
 });
 
 btnLoadSample.addEventListener('click', () => {

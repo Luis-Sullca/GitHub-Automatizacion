@@ -65,6 +65,52 @@ export const RECOMMENDED_GITIGNORE = `# Environment files
 .env.*.local
 !.env.example`;
 
+export const MAX_ENV_FILE_BYTES = 100 * 1024; // 100 KB
+export const MAX_ENV_LINE_COUNT = 500;
+
+/**
+ * Validate metadata of an imported local .env file before reading it into memory.
+ * Protects the browser against oversized/DoS inputs without trusting file extensions blindly.
+ * @param {{ name?: string, size?: number }} fileMeta
+ * @returns {{ ok: boolean, reason?: string }}
+ */
+export function validateEnvFileMeta(fileMeta) {
+  if (!fileMeta || typeof fileMeta.size !== 'number') {
+    return { ok: false, reason: 'No se pudo leer el archivo seleccionado.' };
+  }
+
+  if (fileMeta.size === 0) {
+    return { ok: false, reason: 'El archivo está vacío.' };
+  }
+
+  if (fileMeta.size > MAX_ENV_FILE_BYTES) {
+    const kb = Math.round(MAX_ENV_FILE_BYTES / 1024);
+    return {
+      ok: false,
+      reason: `Archivo demasiado grande (${Math.ceil(fileMeta.size / 1024)} KB). Límite seguro: ${kb} KB.`,
+    };
+  }
+
+  return { ok: true };
+}
+
+/**
+ * Normalize line endings and cap line count to avoid UI freezes or ReDoS-like pressure.
+ * @param {string} rawText
+ * @returns {{ text: string, truncated: boolean }}
+ */
+export function sanitizeImportedText(rawText) {
+  const normalized = String(rawText ?? '').replace(/\u0000/g, '').replace(/\r\n/g, '\n');
+  const lines = normalized.split('\n');
+  if (lines.length <= MAX_ENV_LINE_COUNT) {
+    return { text: normalized, truncated: false };
+  }
+  return {
+    text: lines.slice(0, MAX_ENV_LINE_COUNT).join('\n'),
+    truncated: true,
+  };
+}
+
 /**
  * Strip surrounding single or double quotes from a value.
  * @param {string} raw

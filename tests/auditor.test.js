@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { auditEnv, isPlaceholderValue, parseEnv, unquoteValue } from '../src/lib/auditor.js';
+import {
+  auditEnv,
+  isPlaceholderValue,
+  parseEnv,
+  unquoteValue,
+  MAX_ENV_FILE_BYTES,
+  MAX_ENV_LINE_COUNT,
+  validateEnvFileMeta,
+  sanitizeImportedText,
+} from '../src/lib/auditor.js';
 import { CHECKLIST_ITEMS, calculateChecklistProgress } from '../src/lib/checklist.js';
 
 test('unquoteValue strips matching single or double quotes', () => {
@@ -93,4 +102,22 @@ test('calculateChecklistProgress computes accurate completion percentage', () =>
   assert.equal(summary.completed, 2);
   assert.equal(summary.total, CHECKLIST_ITEMS.length);
   assert.equal(summary.percent, Math.round((2 / CHECKLIST_ITEMS.length) * 100));
+});
+
+test('validateEnvFileMeta enforces size guards for safe client-side import', () => {
+  assert.equal(validateEnvFileMeta(null).ok, false);
+  assert.equal(validateEnvFileMeta({ name: 'empty.env', size: 0 }).ok, false);
+  assert.equal(validateEnvFileMeta({ name: 'huge.env', size: MAX_ENV_FILE_BYTES + 1 }).ok, false);
+  assert.equal(validateEnvFileMeta({ name: '.env', size: 1024 }).ok, true);
+});
+
+test('sanitizeImportedText strips null bytes and caps excessive line counts', () => {
+  const clean = sanitizeImportedText('A=1\0\r\nB=2');
+  assert.equal(clean.text, 'A=1\nB=2');
+  assert.equal(clean.truncated, false);
+
+  const manyLines = Array.from({ length: MAX_ENV_LINE_COUNT + 20 }, (_, i) => `K${i}=v`).join('\n');
+  const capped = sanitizeImportedText(manyLines);
+  assert.equal(capped.truncated, true);
+  assert.equal(capped.text.split('\n').length, MAX_ENV_LINE_COUNT);
 });

@@ -67,6 +67,16 @@
           <div class="panel-header">
             <h2>1. Contenido de tu <code>.env</code></h2>
             <div class="panel-actions">
+              <input
+                type="file"
+                id="env-file-input"
+                class="sr-only"
+                accept=".env,.txt,text/plain"
+                aria-label="Importar archivo .env local"
+              />
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-import-file">
+                Importar
+              </button>
               <button type="button" class="btn btn-ghost btn-sm" id="btn-load-sample">
                 Cargar ejemplo
               </button>
@@ -81,12 +91,15 @@
             <textarea
               id="env-input"
               class="code-area code-area-lined"
-              rows="13"
+              rows="15"
               wrap="off"
               spellcheck="false"
               placeholder="# Pega aquí tus variables (nada sale de tu navegador)&#10;VITE_APP_NAME=MiProyecto&#10;DATABASE_URL=postgres://user:pass@localhost:5432/app"
             ></textarea>
           </div>
+          <p class="security-note">
+            Importación segura local: máx. 100 KB, sin subir archivos a servidores ni guardarlos en <code>localStorage</code>.
+          </p>
           <div class="findings-section">
             <h3>Hallazgos de seguridad</h3>
             <ul id="findings-list" class="findings-list" aria-live="polite"></ul>
@@ -109,7 +122,8 @@
           <textarea
             id="env-output"
             class="code-area code-output"
-            rows="13"
+            rows="15"
+            wrap="off"
             readonly
             spellcheck="false"
           ></textarea>
